@@ -702,16 +702,17 @@ fn rtv_write_descriptors() {
 }
 
 fn rtv_free_scene() {
-	if !rtv_has_scene {
-		return
-	}
+	// Release everything present, even when a failed upload never reached
+	// rtv_has_scene = true (it can leave buffers and AS handles behind).
 	unsafe {
-		rtv_fns.device_wait_idle(voidptr(rtv_dev))
-		if rtv_tlas_handle != 0 {
-			rtv_fns.destroy_as(voidptr(rtv_dev), rtv_tlas_handle, voidptr(0))
-		}
-		if rtv_blas_handle != 0 {
-			rtv_fns.destroy_as(voidptr(rtv_dev), rtv_blas_handle, voidptr(0))
+		if rtv_dev != 0 {
+			rtv_fns.device_wait_idle(voidptr(rtv_dev))
+			if rtv_tlas_handle != 0 {
+				rtv_fns.destroy_as(voidptr(rtv_dev), rtv_tlas_handle, voidptr(0))
+			}
+			if rtv_blas_handle != 0 {
+				rtv_fns.destroy_as(voidptr(rtv_dev), rtv_blas_handle, voidptr(0))
+			}
 		}
 	}
 	rtv_tlas_handle = 0
@@ -723,6 +724,8 @@ fn rtv_free_scene() {
 	rtv_destroy_buffer(mut rtv_blas)
 	rtv_destroy_buffer(mut rtv_tlas)
 	rtv_destroy_buffer(mut rtv_scratch)
+	rtv_tri_count = 0
+	rtv_tex_count = 0
 	rtv_has_scene = false
 }
 
