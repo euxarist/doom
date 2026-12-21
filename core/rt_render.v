@@ -49,7 +49,6 @@ fn abs_f64(v f64) f64 {
 	return if v < 0.0 { -v } else { v }
 }
 
-
 fn rt_build_sprites(mo &Mobj, right_x f64, right_y f64, fwd_x f64, fwd_y f64) ([]u8, u32) {
 	if rt_sprite_data.len != 8192 * 64 {
 		rt_sprite_data = []u8{len: 8192 * 64}
@@ -61,6 +60,13 @@ fn rt_build_sprites(mo &Mobj, right_x f64, right_y f64, fwd_x f64, fwd_y f64) ([
 	mut count := u32(0)
 	for m in mobjs {
 		if m.removed || count >= 8192 {
+			continue
+		}
+		// Doom's sprite pass only draws things linked into a sector:
+		// MF_NOSECTOR markers (teleport destinations, boss targets) stay
+		// invisible, though their S_NULL state carries the Imp's sprite row,
+		// and the player's own body sits at the camera.
+		if m.flags & mf_nosector != 0 || voidptr(m) == voidptr(mo) {
 			continue
 		}
 		st := m.state
