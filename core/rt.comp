@@ -138,8 +138,29 @@ WorldHit query_world(vec3 origin, vec3 dir, float tmax) {
     h.hit = false;
     h.t = tmax;
     rayQueryEXT rq;
-    rayQueryInitializeEXT(rq, tlas, gl_RayFlagsOpaqueEXT, 0xff, origin, 0.001, dir, tmax);
-    while (rayQueryProceedEXT(rq)) {}
+    rayQueryInitializeEXT(rq, tlas, gl_RayFlagsNoneEXT, 0xff, origin, 0.001, dir, tmax);
+    while (rayQueryProceedEXT(rq)) {
+        if (rayQueryGetIntersectionTypeEXT(rq, false)
+            != gl_RayQueryCandidateIntersectionTriangleEXT)
+            continue;
+        uint prim = rayQueryGetIntersectionPrimitiveIndexEXT(rq, false);
+        uint base = prim * 12u;
+        // Only masked middle textures carry alpha; solid walls and flats
+        // stay opaque.
+        if ((meta[base + 11u] & 2u) == 0u) {
+            rayQueryConfirmIntersectionEXT(rq);
+            continue;
+        }
+        vec2 b = rayQueryGetIntersectionBarycentricsEXT(rq, false);
+        uint tid = meta[base];
+        vec2 uv0 = vec2(uintBitsToFloat(meta[base + 5u]), uintBitsToFloat(meta[base + 6u]));
+        vec2 uv1 = vec2(uintBitsToFloat(meta[base + 7u]), uintBitsToFloat(meta[base + 8u]));
+        vec2 uv2 = vec2(uintBitsToFloat(meta[base + 9u]), uintBitsToFloat(meta[base + 10u]));
+        vec2 uv = uv0 * (1.0 - b.x - b.y) + uv1 * b.x + uv2 * b.y;
+        if (sample_tex4(tid, uv, 0.0).a >= 0.5) {
+            rayQueryConfirmIntersectionEXT(rq);
+        }
+    }
     if (rayQueryGetIntersectionTypeEXT(rq, true) != gl_RayQueryCommittedIntersectionTriangleEXT)
         return h;
     h.hit = true;
@@ -297,13 +318,8 @@ vec3 trace(vec3 origin, vec3 dir, float tmax, float pix_ang) {
     float ndl = max(dot(n, ldir), 0.0);
     float shadow = 1.0;
     if (ndl > 0.0) {
-        rayQueryEXT srq;
-        rayQueryInitializeEXT(srq, tlas,
-            gl_RayFlagsOpaqueEXT | gl_RayFlagsTerminateOnFirstHitEXT, 0xff,
-            pos + n * 0.5, 0.001, ldir, 100000.0);
-        while (rayQueryProceedEXT(srq)) {}
-        if (rayQueryGetIntersectionTypeEXT(srq, true) == gl_RayQueryCommittedIntersectionTriangleEXT
-            || sprite_occludes(pos + n * 0.5, ldir, 100000.0))
+        WorldHit shadow_hit = query_world(pos + n * 0.5, ldir, 100000.0);
+        if (shadow_hit.hit || sprite_occludes(pos + n * 0.5, ldir, 100000.0))
             shadow = 0.35;
     }
     float atten = 0.65 + 0.35 * exp(-wh.t * 0.0003);
