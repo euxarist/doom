@@ -344,6 +344,11 @@ fn main() {
 		}
 	}
 
+	// A headless run returns from main instead of going through
+	// i_quit(): flush any demo still being recorded, so --record
+	// writes its file (and reports the failure if it cannot).
+	core.g_check_demo_status()
+
 	if hash_stats {
 		stats := wad.hash_stats() or {
 			eprintln('error: ${err}')
