@@ -297,6 +297,20 @@ fn rtv_fill_buf(mut bi RtBuf, data []u8) bool {
 	return true
 }
 
+fn rtv_command_pool_info(queue_family u32) []u8 {
+	mut info := []u8{len: 24}
+	rtv_w32(mut info, 0, 39)
+	// VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT: both scene uploads
+	// and render frames reset the shared command buffer.
+	rtv_w32(mut info, 16, 2)
+	rtv_w32(mut info, 20, queue_family)
+	return info
+}
+
+fn rtv_reset_cmd() bool {
+	return rtv_fns.reset_cb(rtv_cmd, 0) == 0
+}
+
 fn rt_vk_init() bool {
 	if rtv_ready {
 		return true
@@ -623,9 +637,7 @@ fn rtv_init_pipeline() {
 		rtv_pipe = 0
 		return
 	}
-	mut cpci2 := []u8{len: 24}
-	rtv_w32(mut cpci2, 0, 39)
-	rtv_w32(mut cpci2, 20, rtv_qfam)
+	mut cpci2 := rtv_command_pool_info(rtv_qfam)
 	if rtv_fns.create_cpool(unsafe { voidptr(rtv_dev) }, rtv_ptr(cpci2), voidptr(0),
 		voidptr(&rtv_cpool)) != 0 {
 		rtv_pipe = 0
@@ -880,6 +892,10 @@ fn rt_vk_upload_scene(verts []u8, indices []u8, meta []u8, texels []u8, texinfo 
 	mut trange_ptr := []u8{len: 8}
 	rtv_w64(mut trange_ptr, 0, u64(rtv_ptr(trange)))
 
+	if !rtv_reset_cmd() {
+		rtv_free_scene()
+		return false
+	}
 	mut cbbi := []u8{len: 32}
 	rtv_w32(mut cbbi, 0, 42)
 	rtv_w32(mut cbbi, 16, 1)
@@ -937,7 +953,9 @@ pub fn rt_vk_render(cam []u8, spr_bytes []u8) bool {
 			C.memcpy(rtv_sprites.ptr, rtv_ptr(spr_bytes), uint(spr_bytes.len))
 		}
 	}
-	rtv_fns.reset_cb(rtv_cmd, 0)
+	if !rtv_reset_cmd() {
+		return false
+	}
 	mut cbbi := []u8{len: 32}
 	rtv_w32(mut cbbi, 0, 42)
 	rtv_w32(mut cbbi, 16, 1)

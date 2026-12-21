@@ -149,3 +149,26 @@ fn test_raytrace_temporal_accumulation_settles() {
 	assert late_diff * 10 < early_diff * 9, 'early=${early_diff} late=${late_diff}'
 	i_set_raytrace_enabled(false)
 }
+
+fn rt_test_reset_cb(cmd u64, flags u32) i32 {
+	return if cmd == 42 && flags == 0 { 0 } else { 1 }
+}
+
+fn test_rt_command_buffer_reset_and_pool_flags() {
+	info := rtv_command_pool_info(7)
+	assert info.len == 24
+	assert rtv_r32(info, 0) == 39
+	assert rtv_r32(info, 16) == 2, 'command pool must allow individual command buffer resets'
+	assert rtv_r32(info, 20) == 7
+	old_reset := rtv_fns.reset_cb
+	old_cmd := rtv_cmd
+	defer {
+		rtv_fns.reset_cb = old_reset
+		rtv_cmd = old_cmd
+	}
+	rtv_cmd = 42
+	rtv_fns.reset_cb = unsafe { RtFnResetCB(rt_test_reset_cb) }
+	assert rtv_reset_cmd(), 'reset must pass the command buffer and flags 0'
+	rtv_cmd = 43
+	assert !rtv_reset_cmd(), 'reset errors must be reported'
+}
