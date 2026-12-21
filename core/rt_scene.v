@@ -631,8 +631,8 @@ fn rt_sc_build(mut sb RtSceneBuild) bool {
 	if sb.sprite_ids.len == 0 {
 		rt_sc_register_sprites(mut sb)
 	}
-	// Sky texture, if the WAD has one.
-	sky_num := get_wall_texture_num_for_name('SKY1')
+	// Sky texture for this episode/map, if the WAD has one.
+	sky_num := r_sky_texture_num()
 	if sky_num >= 0 {
 		sky_id := rt_sc_wall_tex(mut sb, sky_num)
 		if sky_id >= 0 {

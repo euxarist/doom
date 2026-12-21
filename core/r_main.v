@@ -241,21 +241,54 @@ fn r_init_tables() {
 	rv.ready = true
 }
 
+// The sky lump for the current game, per Doom's R_InitSkyMap: Doom 1
+// picks by episode, Doom II by map group (1-11 SKY1, 12-20 SKY2, 21+
+// SKY3).
+fn r_sky_name() string {
+	if gamemode == .commercial {
+		if gamemap < 12 {
+			return 'SKY1'
+		}
+		if gamemap < 21 {
+			return 'SKY2'
+		}
+		return 'SKY3'
+	}
+	return match gameepisode {
+		2 { 'SKY2' }
+		3 { 'SKY3' }
+		4 { 'SKY4' }
+		else { 'SKY1' }
+	}
+}
+
+// The sky texture number for the current episode/map, falling back to
+// the first sky lump the WAD actually has when the picked one is missing.
+fn r_sky_texture_num() int {
+	num := get_wall_texture_num_for_name(r_sky_name())
+	if num >= 0 {
+		return num
+	}
+	for name in ['SKY1', 'SKY2', 'SKY3', 'SKY4'] {
+		fallback := get_wall_texture_num_for_name(name)
+		if fallback >= 0 {
+			return fallback
+		}
+	}
+	return -1
+}
+
 // Loads the light tables and the sky. Needs the IWAD, so it runs on the
 // first frame rather than at startup.
 fn r_load_view_data() {
-	if rv.colormap.len > 0 {
-		return
+	if rv.colormap.len == 0 {
+		wad := get_iwad() or { return }
+		rv.colormap = wad.read_lump('COLORMAP') or { []u8{} }
+		skyflatnum = get_flat_num_for_name(skyflatname)
 	}
-	wad := get_iwad() or { return }
-	rv.colormap = wad.read_lump('COLORMAP') or { []u8{} }
-	skyflatnum = get_flat_num_for_name(skyflatname)
-	for name in ['SKY1', 'SKY2', 'SKY3', 'SKY4'] {
-		rv.sky_tex = get_wall_texture_num_for_name(name)
-		if rv.sky_tex >= 0 {
-			break
-		}
-	}
+	// The sky changes with the episode or map group, so refresh it every
+	// call rather than only when the colormap loads.
+	rv.sky_tex = r_sky_texture_num()
 }
 
 fn r_setup_frame(player &Player) {
