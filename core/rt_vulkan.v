@@ -19,7 +19,8 @@ fn C.vkGetDeviceProcAddr(device voidptr, name &char) voidptr
 fn C.memcpy(dest voidptr, src voidptr, n uint) voidptr
 fn C.memset(dest voidptr, c int, n uint) voidptr
 
-pub const rt_width = 1280
+// 720p height at Doom's 4:3 presentation aspect.
+pub const rt_width = 960
 pub const rt_height = 720
 
 type RtFnCreateInstance = fn (ci voidptr, alloc voidptr, out voidptr) i32

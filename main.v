@@ -464,7 +464,7 @@ fn print_usage() {
 	println('  --out <path>         output path for extraction')
 	println('  --patch <name>       decode and render a patch lump (eg TITLEPIC)')
 	println('  --window             open a simple live window (blocks until closed)')
-	println('  --raytrace, --rt     render the 3D view with Vulkan ray tracing at 1280x720')
+	println('  --raytrace, --rt     render the 3D view with Vulkan ray tracing at 960x720')
 	println('  --animate            animate the frame in window mode')
 	println('  --interpic           render INTERPIC (if present)')
 	println('  --menu               render the main menu overlay (if patches exist)')
