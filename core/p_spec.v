@@ -290,46 +290,54 @@ fn ev_teleport(line &Line, side int, thing &Mobj) bool {
 	if side == 1 {
 		return false
 	}
-	for m in mobjs {
-		// not a teleportman
-		if m.removed || m.typ != .mt_teleportman {
+	// Doom searches sectors in index order and, in each matching sector,
+	// scans the mobj think list in spawn order for the first teleportman.
+	for i in 0 .. numsectors {
+		sector := unsafe { &sectors[i] }
+		if sector.tag != line.tag {
 			continue
 		}
-		// wrong sector
-		if m.subsector.sector.tag != line.tag {
-			continue
-		}
-		oldx := thing.x
-		oldy := thing.y
-		oldz := thing.z
-		if !p_teleport_move(thing, m.x, m.y) {
-			return false
-		}
-		unsafe {
-			thing.z = thing.floorz
-			if thing.player != nil {
-				thing.player.viewz = thing.z + thing.player.viewheight
+		for m in mobjs {
+			// not a teleportman
+			if m.removed || m.typ != .mt_teleportman {
+				continue
 			}
-		}
-		// spawn teleport fog at source and destination
-		mut fog := p_spawn_mobj(oldx, oldy, oldz, .mt_tfog)
-		p_sound(fog, .sfx_telept)
-		fine := m.angle >> angletofineshift
-		fog = p_spawn_mobj(m.x + 20 * finecosine[fine], m.y + 20 * finesine[fine], thing.z,
-			.mt_tfog)
-		// emit sound, where?
-		p_sound(fog, .sfx_telept)
-		unsafe {
-			// don't move for a bit
-			if thing.player != nil {
-				thing.reactiontime = 18
+			// wrong sector
+			if m.subsector.sector != sector {
+				continue
 			}
-			thing.angle = m.angle
-			thing.momx = 0
-			thing.momy = 0
-			thing.momz = 0
+			oldx := thing.x
+			oldy := thing.y
+			oldz := thing.z
+			if !p_teleport_move(thing, m.x, m.y) {
+				return false
+			}
+			unsafe {
+				thing.z = thing.floorz
+				if thing.player != nil {
+					thing.player.viewz = thing.z + thing.player.viewheight
+				}
+			}
+			// spawn teleport fog at source and destination
+			mut fog := p_spawn_mobj(oldx, oldy, oldz, .mt_tfog)
+			p_sound(fog, .sfx_telept)
+			fine := m.angle >> angletofineshift
+			fog = p_spawn_mobj(m.x + 20 * finecosine[fine], m.y + 20 * finesine[fine], thing.z,
+				.mt_tfog)
+			// emit sound, where?
+			p_sound(fog, .sfx_telept)
+			unsafe {
+				// don't move for a bit
+				if thing.player != nil {
+					thing.reactiontime = 18
+				}
+				thing.angle = m.angle
+				thing.momx = 0
+				thing.momy = 0
+				thing.momz = 0
+			}
+			return true
 		}
-		return true
 	}
 	return false
 }
