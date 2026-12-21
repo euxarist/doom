@@ -33,7 +33,7 @@ Status as of 2026-12-18, checked by building with V 0.5.3 and running the tests 
 - Sound effects with distance fade and stereo panning
 - Music: MUS (Doom) and MIDI (Freedoom) songs for levels, the tally and the finale, played by an FM synth with the WAD's GENMIDI instruments (tested)
 - Demos: record and play in the Doom 1.9 format, with --record, --playdemo and --timedemo, and the title screen loop of pages and the IWAD's demos; a recorded demo plays back to the same game, and the IWADs' demos play tic for tic as in the original (tested)
-- Ray tracing: `--raytrace` renders the 3D view on the GPU at 1280x720 with Vulkan `VK_KHR_ray_query`; wall/floor/ceiling textures, BSP-clipped sector geometry, rebuilt acceleration structures for moving doors and lifts, ray-traced sun shadows, temporally accumulated one-bounce diffuse global illumination and a faint reflection bounce, textured and alpha-tested sprites, and the weapon/status bar/HUD composited at 720p (tested on an RTX 5070; skipped without a ray-query device)
+- Ray tracing: `--raytrace` renders the 3D view on the GPU at 960x720 with Vulkan `VK_KHR_ray_query`; wall/floor/ceiling textures, BSP-clipped sector geometry, rebuilt acceleration structures for moving doors and lifts, ray-traced sun shadows, temporally accumulated one-bounce diffuse global illumination and a faint reflection bounce, textured and alpha-tested sprites, and the weapon/status bar/HUD composited at 720p (tested on an RTX 5070; skipped without a ray-query device)
 
 ## Partial
 

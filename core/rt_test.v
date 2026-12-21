@@ -2,7 +2,7 @@ module core
 
 import os
 
-// GPU ray tracing: the 1280x720 frame comes from Vulkan ray queries, with
+// GPU ray tracing: the 960x720 frame comes from Vulkan ray queries, with
 // sprites and the 2D HUD over it, and 2D screens scale up for the window.
 // Skipped on machines without a ray-query capable Vulkan device.
 
@@ -23,6 +23,7 @@ fn rt_test_start(wad_name string) bool {
 }
 
 fn test_raytrace_renders_the_level_and_sprites() {
+	assert rt_width == 960 && rt_height == 720
 	rt_test_start('doom1.wad')
 	if !rt_vk_init() {
 		i_set_raytrace_enabled(false)
@@ -136,7 +137,7 @@ fn test_raytrace_temporal_accumulation_settles() {
 	mut early_diff := 0
 	mut late_diff := 0
 	for y in 60 .. 300 {
-		for x in 100 .. 1180 {
+		for x in 100 .. rt_width - 100 {
 			o := (y * rt_width + x) * 4
 			early_diff += rt_abs_i(int(early_a[o]) - int(early_b[o]))
 				+ rt_abs_i(int(early_a[o + 1]) - int(early_b[o + 1]))

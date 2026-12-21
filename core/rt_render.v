@@ -154,7 +154,7 @@ fn rt_build_sprites(mo &Mobj, right_x f64, right_y f64, fwd_x f64, fwd_y f64) ([
 }
 
 // Renders the 3D view with Vulkan ray tracing and draws the 2D HUD and
-// weapon over it at 1280x720. Returns false when ray tracing is unavailable
+// weapon over it at 960x720. Returns false when ray tracing is unavailable
 // so the caller can fall back to the software renderer.
 fn rt_render_level_frame() bool {
 	if rt_failed {
@@ -330,7 +330,7 @@ fn rt_composite_ui() {
 	}
 }
 
-// Scales the normal 320x200 software frame up to 1280x720 for title screens,
+// Scales the normal 320x200 software frame up to 960x720 for title screens,
 // menus, the automap, the intermission and the finale.
 fn rt_upscale_2d_frame() {
 	rt_ensure_display()
