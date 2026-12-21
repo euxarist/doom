@@ -149,3 +149,22 @@ fn test_raytrace_temporal_accumulation_settles() {
 	assert late_diff * 10 < early_diff * 9, 'early=${early_diff} late=${late_diff}'
 	i_set_raytrace_enabled(false)
 }
+
+fn test_raytrace_failed_upload_frees_partial_scene() {
+	rt_test_start('doom1.wad')
+	if !rt_vk_init() {
+		i_set_raytrace_enabled(false)
+		return
+	}
+	rtv_free_scene()
+	rt_scene_valid = false
+	// A failed upload can leave scene buffers behind before rtv_has_scene
+	// becomes true; freeing must still release them.
+	rtv_verts = rtv_create_buffer(64, 0xa0000, 6)
+	assert rtv_verts.buffer != 0 && rtv_verts.memory != 0
+	assert !rtv_has_scene
+	rtv_free_scene()
+	assert rtv_verts.buffer == 0, 'partial scene buffer leaked'
+	assert rtv_verts.memory == 0, 'partial scene memory leaked'
+	i_set_raytrace_enabled(false)
+}
