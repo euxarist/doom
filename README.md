@@ -1,6 +1,6 @@
 # DOOM.v
 
-A port of the Doom engine to the [V programming language](https://vlang.io/), written by hand in V. It is a derivative of the GPL Doom source (by way of [crispy-doom](https://github.com/fabiangreffrath/crispy-doom)) and is licensed under the GPL, see [LICENSE](LICENSE).
+A port of the Doom engine to the [V programming language](https://vlang.io/), written in V. It is a derivative of the GPL Doom source (by way of [crispy-doom](https://github.com/fabiangreffrath/crispy-doom)) and is licensed under the GPL, see [LICENSE](LICENSE).
 
 The engine is written in V, with one GLSL compute shader for the optional ray-traced renderer (its SPIR-V is embedded in `core/rt_shader_data.v`). The machine-translated C that upstream [vlang/doom](https://github.com/vlang/doom) ships is not part of this port.
 
